@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6558d3">
+<title>DailyFlow</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#20213a;--muted:#777990;--accent:#6558d3;--line:#e8e8f1}
+body.dark{--bg:#151522;--card:#222235;--ink:#f5f4ff;--muted:#aaa9c0;--line:#38384e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Arial,sans-serif}
+header{background:var(--accent);color:white;padding:23px 18px 27px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.85}
+main{max-width:760px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 17px}
+nav button{white-space:nowrap}
+button,input,select{font:inherit}
+button{border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:white;cursor:pointer}
+nav button,.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+.item .details{flex:1}
+.item small{display:block;color:var(--muted);margin-top:3px}
+.done{text-decoration:line-through;opacity:.55}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.field{display:flex;gap:8px;margin:9px 0}
+.field input{flex:1;width:100%}
+.progress{height:10px;background:var(--line);border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:var(--accent);width:0}
+.tab{display:none}.tab.active{display:block}
+.time{font-weight:650;min-width:105px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>✦ DailyFlow</h1>
+  <p>Your day. Your goals. Your progress.</p>
+</header>
+<main>
+<nav>
+<button data-tab="today">Today</button>
+<button data-tab="routine" class="secondary">Routine</button>
+<button data-tab="tasks" class="secondary">Tasks</button>
+<button data-tab="alarms" class="secondary">Alarms</button>
+<button data-tab="progress" class="secondary">Progress</button>
+</nav>
+
+<section id="today" class="tab active">
+<div class="card">
+<h2>Welcome to your day 👋</h2>
+<div id="todayDate" class="muted"></div>
+<p id="greeting">Make today count, one step at a time.</p>
+</div>
+<div class="card">
+<h2>Today's progress</h2>
+<div id="progressText" class="muted">0 of 0 tasks completed</div>
+<div class="progress"><div id="progressBar"></div></div>
+</div>
+<div class="card">
+<h2>Next routine activity</h2>
+<div id="nextActivity" class="muted">Check your routine to get started.</div>
+</div>
+<div class="card">
+<h2>Today's tasks</h2>
+<div id="todayTasks"></div>
+</div>
+</section>
+
+<section id="routine" class="tab">
+<div class="card">
+<h2>Daily routine</h2>
+<p class="muted">College hours are left open for your classes and travel.</p>
+<div id="routineList"></div>
+</div>
+<div class="card">
+<h2>Sunday routine</h2>
+<div id="sundayList"></div>
+</div>
+</section>
+
+<section id="tasks" class="tab">
+<div class="card">
+<h2>Add a task</h2>
+<div class="field"><input id="taskInput" placeholder="What do you need to do?"><button onclick="addTask()">Add</button></div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section id="alarms" class="tab">
+<div class="card">
+<h2>Custom reminders and alarms</h2>
+<p class="muted">Allow notifications when your browser asks. Keep DailyFlow open for the most reliable alarm alerts.</p>
+<div class="field"><input type="time" id="alarmTime"><input id="alarmName" placeholder="Alarm name"></div>
+<button onclick="addAlarm()">Add alarm</button>
+<div id="alarmList"></div>
+<button class="secondary" style="margin-top:12px" onclick="enableNotifications()">Enable notifications</button>
+</div>
+</section>
+
+<section id="progress" class="tab">
+<div class="card">
+<h2>Your progress</h2>
+<div id="stats"></div>
+</div>
+</section>
+<footer>DailyFlow · Build a better day, every day.</footer>
+</main>
+<script>
+const weekday=[
+["5:00–5:15 AM","Wake up, drink water and freshen up"],
+["5:15–5:45 AM","Meditation and breathing exercises"],
+["5:45–6:30 AM","Personal time, reading or light activities"],
+["6:30–7:00 AM","Bath and get ready"],
+["7:00–7:30 AM","Breakfast and prepare to leave"],
+["7:30 AM","Leave for college"],
+["3:50–4:00 PM","Reach home"],
+["4:00–4:15 PM","Snack and relax"],
+["4:15–5:00 PM","Evening yoga"],
+["5:00–5:15 PM","Cool down and freshen up"],
+["5:15–6:15 PM","Focused study"],
+["6:15–6:30 PM","Break"],
+["6:30–7:15 PM","Assignments and practical study"],
+["7:15–7:45 PM","Free time"],
+["7:45–8:15 PM","Dinner"],
+["8:15–9:00 PM","Revision"],
+["9:00–9:15 PM","Break"],
+["9:15–9:35 PM","Prepare for tomorrow"],
+["9:35–10:00 PM","Relax and sleep preparation"]
+];
+const sunday=[
+["5:00–5:15 AM","Wake up and freshen up"],
+["5:15–5:45 AM","Meditation"],
+["5:45–6:30 AM","Gentle yoga or personal time"],
+["6:30–7:30 AM","Bath and breakfast"],
+["9:00–11:00 AM","Weekly study and revision"],
+["11:00 AM–1:00 PM","Personal work and hobbies"],
+["1:00–3:00 PM","Lunch and relaxation"],
+["3:00–5:00 PM","Free time and recovery"],
+["5:00–7:00 PM","Prepare for coming week"],
+["7:00–8:00 PM","Dinner and relaxation"],
+["8:00–9:30 PM","Light reading and weekly planning"],
+["9:30 PM","Wind down and sleep"]
+];
+let tasks=JSON.parse(localStorage.getItem("df_tasks")||"[]");
+let alarms=JSON.parse(localStorage.getItem("df_alarms")||"[]");
+const save=()=>{localStorage.setItem("df_tasks",JSON.stringify(tasks));localStorage.setItem("df_alarms",JSON.stringify(alarms));render()};
+function renderRoutine(id,data){document.getElementById(id).innerHTML=data.map(x=>`<div class="item"><div class="time">${x[0]}</div><div class="details">${x[1]}</div></div>`).join("")}
+function renderTasks(){
+const html=tasks.map((t,i)=>`<div class="item"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})"><div class="details ${t.done?"done":""}">${escapeHtml(t.name)}</div><button class="secondary" onclick="deleteTask(${i})">×</button></div>`).join("");
+document.getElementById("taskList").innerHTML=html||'<p class="muted">No tasks yet. Add your first task above.</p>';
+document.getElementById("todayTasks").innerHTML=html||'<p class="muted">No tasks added yet.</p>';
+const done=tasks.filter(t=>t.done).length,total=tasks.length,pct=total?done/total*100:0;
+document.getElementById("progressText").textContent=`${done} of ${total} tasks completed`;
+document.getElementById("progressBar").style.width=pct+"%";
+document.getElementById("stats").textContent=`${done} completed · ${total-done} remaining · ${Math.round(pct)}% completion`;
+}
+function renderAlarms(){document.getElementById("alarmList").innerHTML=alarms.map((a,i)=>`<div class="item"><div class="details"><b>${a.time}</b><small>${escapeHtml(a.name)}</small></div><button class="secondary" onclick="deleteAlarm(${i})">Delete</button></div>`).join("")||'<p class="muted">No alarms added.</p>'}
+function render(){renderTasks();renderAlarms()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addTask(){let v=document.getElementById("taskInput").value.trim();if(!v)return;tasks.push({name:v,done:false});document.getElementById("taskInput").value="";save()}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save()}
+function deleteTask(i){tasks.splice(i,1);save()}
+function addAlarm(){let time=document.getElementById("alarmTime").value,name=document.getElementById("alarmName").value.trim()||"Daily reminder";if(!time){alert("Choose an alarm time first.");return}alarms.push({time,name,last:""});save();document.getElementById("alarmName").value=""}
+function deleteAlarm(i){alarms.splice(i,1);save()}
+async function enableNotifications(){if(!("Notification" in window)){alert("Notifications are not supported in this browser.");return}let p=await Notification.requestPermission();alert(p==="granted"?"Notifications enabled.":"Notifications were not enabled.")}
+function checkAlarms(){let now=new Date(),time=now.toTimeString().slice(0,5),stamp=now.toDateString()+" "+time;alarms.forEach(a=>{if(a.time===time&&a.last!==stamp){a.last=stamp;try{let audio=new AudioContext(),osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.frequency.value=880;gain.gain.value=.12;osc.start();osc.stop(audio.currentTime+.7)}catch(e){}if("Notification" in window&&Notification.permission==="granted")new Notification("DailyFlow reminder",{body:a.name});else alert("DailyFlow: "+a.name);localStorage.setItem("df_alarms",JSON.stringify(alarms))}})}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById(b.dataset.tab).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.add("secondary"));b.classList.remove("secondary")}));
+document.getElementById("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+let h=new Date().getHours();document.getElementById("greeting").textContent=h<12?"Good morning. Start your day with purpose.":h<17?"Good afternoon. Keep moving forward.":"Good evening. Finish your day well.";
+renderRoutine("routineList",weekday);renderRoutine("sundayList",sunday);render();
+document.getElementById("nextActivity").textContent="Follow your routine and check off tasks as you complete them.";
+setInterval(checkAlarms,15000);
+</script>
+</body>
+</html>
