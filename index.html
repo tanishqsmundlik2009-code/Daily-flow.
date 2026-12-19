@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#6558d3">
 <title>DailyFlow</title>
 <style>
@@ -177,6 +178,15 @@ let h=new Date().getHours();document.getElementById("greeting").textContent=h<12
 renderRoutine("routineList",weekday);renderRoutine("sundayList",sunday);render();
 document.getElementById("nextActivity").textContent="Follow your routine and check off tasks as you complete them.";
 setInterval(checkAlarms,15000);
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("DailyFlow ready"))
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
 </script>
 </body>
 </html>
